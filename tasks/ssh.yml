@@ -15,11 +15,23 @@
   ansible.builtin.set_fact:
     vps_baseline_admin_home: "{{ getent_passwd[vps_baseline_admin_user][4] }}"
 
+- name: Create the admin user's .ssh directory
+  ansible.builtin.file:
+    path: "{{ vps_baseline_admin_home }}/.ssh"
+    state: directory
+    owner: "{{ vps_baseline_admin_user }}"
+    group: "{{ getent_passwd[vps_baseline_admin_user][2] }}"
+    mode: "0700"
+  when: vps_baseline_authorized_keys | length > 0
+
 - name: Add authorized keys for the admin user
-  ansible.posix.authorized_key:
-    user: "{{ vps_baseline_admin_user }}"
-    key: "{{ item }}"
-    state: present
+  ansible.builtin.lineinfile:
+    path: "{{ vps_baseline_admin_home }}/.ssh/authorized_keys"
+    line: "{{ item | trim }}"
+    create: true
+    owner: "{{ vps_baseline_admin_user }}"
+    group: "{{ getent_passwd[vps_baseline_admin_user][2] }}"
+    mode: "0600"
   loop: "{{ vps_baseline_authorized_keys }}"
   loop_control:
     label: "{{ item.split(' ')[-1] }}"

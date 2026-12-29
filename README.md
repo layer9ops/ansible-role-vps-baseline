@@ -38,7 +38,6 @@ roles:
     version: main
 collections:
   - name: community.general
-  - name: ansible.posix
 ```
 
 ```bash
