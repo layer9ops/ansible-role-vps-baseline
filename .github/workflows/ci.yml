@@ -7,7 +7,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: install tools
         run: |
           pipx install --include-deps ansible-lint
@@ -16,7 +16,7 @@ jobs:
       - name: yamllint
         run: yamllint .
       - name: ansible-lint
-        run: ansible-lint
+        run: ansible-lint --offline
 
   apply:
     # Apply the role to a real Ubuntu VM (the runner), twice.
@@ -26,7 +26,7 @@ jobs:
         os: [ubuntu-22.04, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: install ansible and collections
         run: |
           pipx install --include-deps ansible
