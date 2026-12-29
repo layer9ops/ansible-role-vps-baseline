@@ -16,7 +16,11 @@ jobs:
       - name: yamllint
         run: yamllint .
       - name: ansible-lint
-        run: ansible-lint --offline
+        run: |
+          mkdir -p /tmp/roles
+          ln -sfn "$GITHUB_WORKSPACE" /tmp/roles/vps_baseline
+          ln -sfn "$GITHUB_WORKSPACE" /tmp/roles/layer9ops.vps_baseline
+          ANSIBLE_ROLES_PATH=/tmp/roles ansible-lint --offline
 
   apply:
     # Apply the role to a real Ubuntu VM (the runner), twice.
