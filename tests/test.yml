@@ -1,0 +1,14 @@
+---
+# Used by CI: apply the role to the runner itself.
+- name: Apply vps_baseline to the CI runner
+  hosts: localhost
+  become: true
+  vars:
+    vps_baseline_authorized_keys:
+      - "{{ ci_pubkey }}"
+    vps_baseline_firewall_rules:
+      - { port: 443, comment: https }
+      - { port: 8086, from: 198.51.100.7, comment: metrics from monitoring }
+    vps_baseline_fail2ban: true
+  roles:
+    - role: vps_baseline   # tests/roles/vps_baseline -> repository root (created by CI)

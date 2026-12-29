@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: vps_baseline
+  namespace: layer9ops
+  author: layer9ops
+  description: Safe baseline for a fresh Debian/Ubuntu VPS — key-only SSH with a lockout guard, ufw allow-list, BBR, unattended upgrades.
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions: [all]
+    - name: Debian
+      versions: [all]
+  galaxy_tags: [security, hardening, ssh, ufw, bbr, vps]
+dependencies: []

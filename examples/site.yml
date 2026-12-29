@@ -1,0 +1,14 @@
+---
+- name: Baseline for all servers
+  hosts: servers
+  become: true
+  vars:
+    vps_baseline_authorized_keys:
+      - "{{ lookup('ansible.builtin.file', '~/.ssh/id_ed25519.pub') }}"
+    vps_baseline_ssh_allow_from:
+      - 203.0.113.250          # your office / home IP
+    vps_baseline_firewall_rules:
+      - { port: 80, comment: http }
+      - { port: 443, comment: https }
+  roles:
+    - role: layer9ops.vps_baseline

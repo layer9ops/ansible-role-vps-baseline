@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+[sshd]
+enabled  = true
+port     = {{ vps_baseline_ssh_port }}
+backend  = systemd
+maxretry = {{ vps_baseline_fail2ban_maxretry }}
+bantime  = {{ vps_baseline_fail2ban_bantime }}
+{% if vps_baseline_ssh_allow_from | length > 0 %}
+ignoreip = 127.0.0.1/8 ::1 {{ vps_baseline_ssh_allow_from | join(' ') }}
+{% endif %}

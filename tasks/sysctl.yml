@@ -1,0 +1,24 @@
+---
+- name: Load the BBR module at boot
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/vps-baseline-bbr.conf
+    content: "tcp_bbr\n"
+    owner: root
+    group: root
+    mode: "0644"
+  when: vps_baseline_bbr | bool
+
+- name: Load the BBR module now
+  community.general.modprobe:
+    name: tcp_bbr
+    state: present
+  when: vps_baseline_bbr | bool
+
+- name: Install sysctl settings
+  ansible.builtin.template:
+    src: sysctl-99-vps-baseline.conf.j2
+    dest: /etc/sysctl.d/99-vps-baseline.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply sysctl

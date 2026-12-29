@@ -1,0 +1,38 @@
+---
+- name: Check the platform is supported
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == "Debian"
+    fail_msg: "vps_baseline supports Debian and Ubuntu only (got {{ ansible_distribution }})."
+    quiet: true
+
+- name: Set the SSH service name
+  ansible.builtin.set_fact:
+    vps_baseline_ssh_service: "{{ 'ssh' if ansible_os_family == 'Debian' else 'sshd' }}"
+
+- name: SSH
+  ansible.builtin.import_tasks: ssh.yml
+  tags: [vps_baseline, ssh]
+
+- name: Firewall
+  ansible.builtin.import_tasks: firewall.yml
+  when: vps_baseline_firewall | bool
+  tags: [vps_baseline, firewall]
+
+- name: Kernel and network
+  ansible.builtin.import_tasks: sysctl.yml
+  tags: [vps_baseline, sysctl]
+
+- name: Updates
+  ansible.builtin.import_tasks: updates.yml
+  when: vps_baseline_unattended_upgrades | bool
+  tags: [vps_baseline, updates]
+
+- name: System
+  ansible.builtin.import_tasks: system.yml
+  tags: [vps_baseline, system]
+
+- name: Fail2ban
+  ansible.builtin.import_tasks: fail2ban.yml
+  when: vps_baseline_fail2ban | bool
+  tags: [vps_baseline, fail2ban]

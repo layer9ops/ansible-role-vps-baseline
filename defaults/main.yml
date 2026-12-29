@@ -1,0 +1,40 @@
+---
+# ---------- SSH ----------
+# The user you log in as. Before passwords are turned off, the role checks that
+# this user has at least one key in authorized_keys, so you cannot lock yourself out.
+vps_baseline_admin_user: root
+# Public keys to add for vps_baseline_admin_user (in addition to keys already there)
+vps_baseline_authorized_keys: []
+vps_baseline_ssh_port: 22
+vps_baseline_ssh_password_auth: false
+vps_baseline_ssh_root_login: prohibit-password    # yes | prohibit-password | no
+vps_baseline_ssh_max_auth_tries: 4
+# Where SSH is allowed from. Empty list = from anywhere.
+# Example: ["203.0.113.10", "198.51.100.0/24"]
+vps_baseline_ssh_allow_from: []
+
+# ---------- Firewall (ufw) ----------
+vps_baseline_firewall: true
+# Extra inbound rules. "from" defaults to any, "proto" to tcp.
+# - { port: 443, comment: https }
+# - { port: 8086, from: 198.51.100.7, comment: influxdb from monitoring }
+vps_baseline_firewall_rules: []
+
+# ---------- Kernel / network ----------
+vps_baseline_bbr: true               # BBR congestion control + fq qdisc
+vps_baseline_sysctl_extra: {}        # any other sysctl: { "vm.swappiness": 10 }
+
+# ---------- Updates ----------
+vps_baseline_unattended_upgrades: true
+vps_baseline_auto_reboot: false      # reboot automatically when an update requires it
+vps_baseline_auto_reboot_time: "04:30"
+
+# ---------- System ----------
+vps_baseline_timezone: Etc/UTC
+vps_baseline_journald_max_use: 500M  # cap on disk used by the journal
+
+# ---------- fail2ban ----------
+# Mostly useful when SSH is open to the whole internet.
+vps_baseline_fail2ban: false
+vps_baseline_fail2ban_maxretry: 5
+vps_baseline_fail2ban_bantime: 1h

@@ -1,0 +1,21 @@
+---
+- name: Set the time zone
+  community.general.timezone:
+    name: "{{ vps_baseline_timezone }}"
+
+- name: Create the journald drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Cap journal disk usage
+  ansible.builtin.template:
+    src: journald-50-vps-baseline.conf.j2
+    dest: /etc/systemd/journald.conf.d/50-vps-baseline.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart journald
