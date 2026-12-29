@@ -10,23 +10,19 @@ jobs:
       ANSIBLE_ROLES_PATH: /tmp/roles
     steps:
       - uses: actions/checkout@v5
+      # The "ansible" PyPI package bundles community.general, so CI never depends on Galaxy
       - name: install tools
         run: |
           pipx install --include-deps ansible-lint
+          pipx inject ansible-lint ansible
           pipx install yamllint
           mkdir -p /tmp/roles
           ln -sfn "$GITHUB_WORKSPACE" /tmp/roles/vps_baseline
           ln -sfn "$GITHUB_WORKSPACE" /tmp/roles/layer9ops.vps_baseline
       - name: yamllint
         run: yamllint .
-      # ansible-lint installs requirements.yml itself; retry in case Galaxy is briefly unavailable
       - name: ansible-lint
-        run: |
-          for attempt in 1 2 3; do
-            if ansible-lint; then exit 0; fi
-            echo "ansible-lint failed (attempt $attempt), retrying in 30 s"; sleep 30
-          done
-          exit 1
+        run: ansible-lint --offline
 
   apply:
     # Apply the role to a real Ubuntu VM (the runner), twice.
@@ -40,7 +36,6 @@ jobs:
       - name: install ansible and collections
         run: |
           pipx install --include-deps ansible
-          ansible-galaxy collection install -r requirements.yml
           sudo apt-get update -qq && sudo apt-get install -y -qq openssh-server
           ssh-keygen -q -t ed25519 -N '' -f /tmp/ci_key
           mkdir -p tests/roles && ln -s "$GITHUB_WORKSPACE" tests/roles/vps_baseline
